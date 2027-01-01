@@ -3,7 +3,7 @@ title: 새벽에 자꾸 깨는 이유, 먼저 살펴볼 네 가지
 description: 나이, 술, 누워 있는 시간, 다른 질환. 새벽에 깨는 분이 먼저 살펴볼 점과 오늘 밤 해볼 수 있는 방법을 정리했습니다.
 category: 수면
 pubDate: 2027-01-02
-draft: true
+draft: false
 references:
   - text: "Riemann D, et al. The European Insomnia Guideline: An update on the diagnosis and treatment of insomnia 2023. J Sleep Res. 2023;32(6):e14035."
     url: https://doi.org/10.1111/jsr.14035
