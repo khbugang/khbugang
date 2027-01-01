@@ -356,11 +356,31 @@ export function buildRobotsTxt(rawOrigin?: string | null): string {
   ].join('\n');
 }
 
+export interface PublishedPage {
+  path: string;
+  title: string;
+  description: string;
+  lastMod: string;
+}
+
 export function buildSitemapXml(
   rawOrigin?: string | null,
-  lastMod: string = new Date().toISOString().slice(0, 10)
+  lastMod: string = new Date().toISOString().slice(0, 10),
+  columns: PublishedPage[] = []
 ): string {
   const origin = normalizeOrigin(rawOrigin);
+  const columnPages = columns.length
+    ? [{ path: '/column/', lastMod: columns.map((c) => c.lastMod).sort().at(-1) }, ...columns]
+    : [];
+  const columnXml = columnPages
+    .map(
+      (page) => `
+  <url>
+    <loc>${origin}${encodeURI(page.path)}</loc>
+    <lastmod>${page.lastMod}</lastmod>
+  </url>`
+    )
+    .join('');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -375,12 +395,12 @@ export function buildSitemapXml(
     <lastmod>${lastMod}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-  </url>
+  </url>${columnXml}
 </urlset>
 `;
 }
 
-export function buildLlmsTxt(rawOrigin?: string | null): string {
+export function buildLlmsTxt(rawOrigin?: string | null, columns: PublishedPage[] = []): string {
   const origin = normalizeOrigin(rawOrigin);
   const homeUrl = `${origin}/`;
 
@@ -438,5 +458,12 @@ export function buildLlmsTxt(rawOrigin?: string | null): string {
     '## 자주 묻는 질문 (FAQ)',
     ...faqLines,
     '',
+    ...(columns.length
+      ? [
+          '## 건강칼럼',
+          ...columns.map((c) => `- [${c.title}](${origin}${c.path}): ${c.description}`),
+          '',
+        ]
+      : []),
   ].join('\n');
 }

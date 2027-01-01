@@ -4,10 +4,11 @@ import { CLINIC_LINKS } from '../data/clinicData';
 import { ClinicLogo } from './ClinicLogo';
 
 const NAV_ITEMS = [
-  { label: '한의원 소개', href: '#hero' },
-  { label: '대표원장 약력', href: '#doctor' },
-  { label: '진료과목', href: '#treatments' },
-  { label: '진료시간·오시는 길', href: '#location' },
+  { label: '한의원 소개', href: '/#hero' },
+  { label: '대표원장 약력', href: '/#doctor' },
+  { label: '진료과목', href: '/#treatments' },
+  { label: '건강칼럼', href: '/column/' },
+  { label: '진료시간·오시는 길', href: '/#location' },
 ];
 
 export const Header: React.FC = () => {
@@ -22,7 +23,7 @@ export const Header: React.FC = () => {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 lg:h-[72px] flex items-center justify-between gap-4 lg:gap-8">
         {/* Zone 1: Brand Logo */}
         <a
-          href="#hero"
+          href="/#hero"
           className="whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A36A36]"
           aria-label="경희부강한의원 홈으로 이동"
         >

@@ -75,3 +75,14 @@ test('buildLlmsTxt summarizes khbugang.com, doctor credentials, clinics, schedul
   assert.ok(llms.includes('롯데 하이마트 신길점'));
   assert.ok(llms.includes('화요일 · 금요일: 14:00 - 21:00'));
 });
+
+test('published columns are listed in sitemap and llms.txt', () => {
+  const columns = [
+    { path: '/column/sample/', title: '예시 글', description: '설명', lastMod: '2027-01-02' },
+  ];
+  const xml = buildSitemapXml(undefined, '2027-01-02', columns);
+  assert.ok(xml.includes('<loc>https://khbugang.com/column/</loc>'));
+  assert.ok(xml.includes('<loc>https://khbugang.com/column/sample/</loc>'));
+  assert.ok(buildLlmsTxt(undefined, columns).includes('[예시 글](https://khbugang.com/column/sample/)'));
+  assert.ok(!buildSitemapXml().includes('/column/'));
+});
