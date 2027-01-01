@@ -15,19 +15,22 @@ export const Footer: React.FC = () => {
           </div>
 
           <nav aria-label="푸터 바로가기" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[14px]">
-            <a href="#hero" className="hover:text-white transition-colors">
+            <a href="/#hero" className="hover:text-white transition-colors">
               한의원 소개
             </a>
-            <a href="#doctor" className="hover:text-white transition-colors">
+            <a href="/#doctor" className="hover:text-white transition-colors">
               대표원장 약력
             </a>
-            <a href="#treatments" className="hover:text-white transition-colors">
+            <a href="/#treatments" className="hover:text-white transition-colors">
               진료과목
             </a>
-            <a href="#faq" className="hover:text-white transition-colors">
+            <a href="/column/" className="hover:text-white transition-colors">
+              건강칼럼
+            </a>
+            <a href="/#faq" className="hover:text-white transition-colors">
               자주 묻는 질문
             </a>
-            <a href="#location" className="hover:text-white transition-colors">
+            <a href="/#location" className="hover:text-white transition-colors">
               진료시간·오시는 길
             </a>
             <a
@@ -62,6 +65,10 @@ export const Footer: React.FC = () => {
               className="text-[#E6C79C] hover:text-white underline underline-offset-4 decoration-white/25 transition-colors"
             >
               공식 블로그
+            </a>
+            <span aria-hidden="true" className="text-white/30">|</span>
+            <a href="/privacy/" className="hover:text-white transition-colors">
+              방문 기록 수집 안내
             </a>
           </p>
 

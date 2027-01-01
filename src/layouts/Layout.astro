@@ -1,21 +1,39 @@
 ---
 import '../index.css';
 import { buildStructuredDataGraph, PRODUCTION_SITE_ORIGIN } from '../seo/clinicSeo';
+import { GA_MEASUREMENT_ID } from '../data/analytics';
 import { buildPreviewImageFallbackScript } from '../utils/previewImageFallbacks';
 
 interface Props {
   title?: string;
   description?: string;
+  /** 사이트 안 주소. 예) '/column/' */
+  path?: string;
+  ogType?: 'website' | 'article';
+  ogTitle?: string;
+  /** 지정하면 기본 한의원 구조화 데이터 대신 사용합니다. */
+  structuredData?: object;
+  noindex?: boolean;
 }
 
 const {
   title = '경희부강한의원 | 신길동·신풍역 한의원 · 이현일 원장 맞춤 한약 처방',
   description = '이현일 대표원장이 운영하는 단정한 동네 한의원입니다. 경희대학교를 졸업하고 학생들에게 생리학과 한의학입문을 강의하고 있습니다. 아프실 때 편히 이용해주시기 바랍니다.',
+  path = '/',
+  ogType = 'website',
+  ogTitle,
+  structuredData,
+  noindex = false,
 } = Astro.props;
 
-const canonicalUrl = `${PRODUCTION_SITE_ORIGIN}/`;
+const isHome = path === '/';
+const canonicalUrl = `${PRODUCTION_SITE_ORIGIN}${path}`;
 const ogImageUrl = `${PRODUCTION_SITE_ORIGIN}/images/clinic-exterior.jpg`;
-const jsonLd = JSON.stringify(buildStructuredDataGraph(PRODUCTION_SITE_ORIGIN), null, 2).replace(
+const jsonLd = JSON.stringify(
+  structuredData ?? buildStructuredDataGraph(PRODUCTION_SITE_ORIGIN),
+  null,
+  2
+).replace(
   /<\/script>/gi,
   '<\\/script>'
 );
@@ -37,7 +55,11 @@ const previewFallbackScript = buildPreviewImageFallbackScript();
     <meta name="naver-site-verification" content="4cf267cc7d7839d2f251ab190f290b8e3eff323f" />
     <meta
       name="robots"
-      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+      content={
+        noindex
+          ? 'noindex, follow'
+          : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'
+      }
     />
     <meta name="theme-color" content="#1E2638" />
     <link rel="canonical" href={canonicalUrl} />
@@ -60,17 +82,17 @@ const previewFallbackScript = buildPreviewImageFallbackScript();
     <link rel="apple-touch-icon" sizes="180x180" href={`${PRODUCTION_SITE_ORIGIN}/apple-touch-icon.png`} />
 
     <!-- Open Graph / Social Sharing -->
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:locale" content="ko_KR" />
     <meta property="og:site_name" content="경희부강한의원" />
     <meta property="og:url" content={canonicalUrl} />
     <meta
       property="og:title"
-      content="경희부강한의원 | 신길동·신풍역 맞춤 한약 처방 · 이현일 대표원장"
+      content={ogTitle ?? (isHome ? '경희부강한의원 | 신길동·신풍역 맞춤 한약 처방 · 이현일 대표원장' : title)}
     />
     <meta
       property="og:description"
-      content="경희대학교 한의과대학 학사·석사·생리학 박사 및 경희대 한의대·이화여대 약대 겸임교수 대표원장이 직접 진단하고 처방하는 신길동·신풍역 경희부강한의원입니다."
+      content={isHome ? '경희대학교 한의과대학 학사·석사·생리학 박사 및 경희대 한의대·이화여대 약대 겸임교수 대표원장이 직접 진단하고 처방하는 신길동·신풍역 경희부강한의원입니다.' : description}
     />
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content="914" />
@@ -79,10 +101,10 @@ const previewFallbackScript = buildPreviewImageFallbackScript();
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="경희부강한의원 | 신길동·신풍역 맞춤 한약 처방" />
+    <meta name="twitter:title" content={ogTitle ?? (isHome ? '경희부강한의원 | 신길동·신풍역 맞춤 한약 처방' : title)} />
     <meta
       name="twitter:description"
-      content="경희대학교 한의과대학 학사·석사·박사 및 경희대 한의대·이화여대 약대 겸임교수 이현일 대표원장의 기초부터 탄탄한 맞춤 한약 처방과 정밀 진료."
+      content={isHome ? '경희대학교 한의과대학 학사·석사·박사 및 경희대 한의대·이화여대 약대 겸임교수 이현일 대표원장의 기초부터 탄탄한 맞춤 한약 처방과 정밀 진료.' : description}
     />
     <meta name="twitter:image" content={ogImageUrl} />
 
@@ -102,6 +124,24 @@ const previewFallbackScript = buildPreviewImageFallbackScript();
 
     <!-- Schema.org Structured Data (GEO / AI Search Optimization) -->
     <script id="clinic-jsonld" type="application/ld+json" set:html={jsonLd} />
+    {
+      GA_MEASUREMENT_ID && (
+        <script is:inline define:vars={{ gaId: GA_MEASUREMENT_ID, gaHost: new URL(PRODUCTION_SITE_ORIGIN).hostname }}>
+          if (window.location.hostname === gaHost) {
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function () {
+              window.dataLayer.push(arguments);
+            };
+            window.gtag('js', new Date());
+            window.gtag('config', gaId);
+            var gaScript = document.createElement('script');
+            gaScript.async = true;
+            gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
+            document.head.appendChild(gaScript);
+          }
+        </script>
+      )
+    }
   </head>
   <body class="bg-white text-[#222222] antialiased selection:bg-[#1E2638] selection:text-white">
     <slot />

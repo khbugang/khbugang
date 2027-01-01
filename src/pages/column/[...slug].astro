@@ -1,0 +1,138 @@
+---
+import { render } from 'astro:content';
+import PageShell from '../../layouts/PageShell.astro';
+import { CLINIC_INFO, DOCTOR_PROFILE } from '../../data/clinicData';
+import { PRODUCTION_SITE_ORIGIN } from '../../seo/clinicSeo';
+import { columnPath, displayDate, getColumns, isoDate, type Column } from '../../utils/columns';
+
+export async function getStaticPaths() {
+  return (await getColumns()).map((item) => ({ params: { slug: item.id }, props: { item } }));
+}
+
+interface Props {
+  item: Column;
+}
+
+const { item } = Astro.props;
+const { title, description, category, pubDate, updatedDate, draft, references } = item.data;
+const { Content } = await render(item);
+const path = columnPath(item);
+const url = `${PRODUCTION_SITE_ORIGIN}${path}`;
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BlogPosting',
+      '@id': `${url}#article`,
+      mainEntityOfPage: url,
+      headline: title,
+      description,
+      articleSection: category,
+      inLanguage: 'ko-KR',
+      datePublished: isoDate(pubDate),
+      dateModified: isoDate(updatedDate ?? pubDate),
+      image: `${PRODUCTION_SITE_ORIGIN}/images/clinic-exterior.jpg`,
+      author: {
+        '@type': 'Person',
+        '@id': `${PRODUCTION_SITE_ORIGIN}/#physician`,
+        name: DOCTOR_PROFILE.name,
+        jobTitle: `${CLINIC_INFO.nameKo} ${DOCTOR_PROFILE.title}`,
+        url: `${PRODUCTION_SITE_ORIGIN}/#doctor`,
+      },
+      publisher: {
+        '@type': 'Organization',
+        '@id': `${PRODUCTION_SITE_ORIGIN}/#clinic`,
+        name: CLINIC_INFO.nameKo,
+        url: `${PRODUCTION_SITE_ORIGIN}/`,
+      },
+      citation: references.map((r) => r.url ?? r.text),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: CLINIC_INFO.nameKo, item: `${PRODUCTION_SITE_ORIGIN}/` },
+        { '@type': 'ListItem', position: 2, name: '건강칼럼', item: `${PRODUCTION_SITE_ORIGIN}/column/` },
+        { '@type': 'ListItem', position: 3, name: title, item: url },
+      ],
+    },
+  ],
+};
+---
+
+<PageShell
+  title={`${title} | 경희부강한의원`}
+  ogTitle={title}
+  description={description}
+  path={path}
+  ogType="article"
+  structuredData={structuredData}
+  noindex={draft}
+>
+  <article class="max-w-3xl mx-auto px-4 sm:px-6 py-12 lg:py-18">
+    <a href="/column/" class="text-[14px] text-[#555555] hover:text-[#8B572A]">← 건강칼럼 목록</a>
+    {
+      draft && (
+        <p class="mt-6 px-4 py-3 text-[14.5px] bg-[#FEF3F2] text-[#B42318] rounded">
+          검토 전 초안입니다. 이 글은 미리보기에서만 보입니다.
+        </p>
+      )
+    }
+    <header class="mt-8 pb-8 border-b border-[#DED8CE]">
+      <p class="text-[14px] font-medium text-[#8B572A]">{category}</p>
+      <h1 class="mt-3 text-[27px] sm:text-[34px] font-semibold leading-[1.4] tracking-[-0.02em] text-[#1E2638]">
+        {title}
+      </h1>
+      <p class="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-[14px] text-[#555555]">
+        <span>{DOCTOR_PROFILE.name} {DOCTOR_PROFILE.title} · {DOCTOR_PROFILE.degree}</span>
+        <time class="tabular-nums" datetime={isoDate(pubDate)}>작성 {displayDate(pubDate)}</time>
+        {
+          updatedDate && (
+            <time class="tabular-nums" datetime={isoDate(updatedDate)}>
+              수정 {displayDate(updatedDate)}
+            </time>
+          )
+        }
+      </p>
+    </header>
+
+    <div class="column-body"><Content /></div>
+
+    {
+      references.length > 0 && (
+        <section class="mt-14 pt-8 border-t border-[#DED8CE]">
+          <h2 class="text-[18px] font-semibold text-[#1E2638]">참고문헌</h2>
+          <ol class="mt-4 pl-5 list-decimal space-y-2 text-[14px] leading-[1.7] text-[#555555] [overflow-wrap:anywhere]">
+            {references.map((r) => (
+              <li>
+                {r.url ? (
+                  <a href={r.url} target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 decoration-[#D6CEBE] hover:text-[#8B572A]">
+                    {r.text}
+                  </a>
+                ) : (
+                  r.text
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
+
+    <p class="mt-10 p-5 bg-[#F9F7F4] text-[14px] leading-[1.75] text-[#555555] rounded">
+      이 글은 일반적인 건강 정보이며 진단이나 치료를 대신하지 않습니다. 증상이 계속되면 의료진과 상의하시기 바랍니다.
+    </p>
+  </article>
+</PageShell>
+
+<style>
+  .column-body { margin-top: 36px; font-size: 17px; line-height: 1.9; color: #333; }
+  .column-body :global(> * + *) { margin-top: 1.25em; }
+  .column-body :global(h2) { margin-top: 2.2em; font-size: 23px; font-weight: 600; line-height: 1.45; color: #1e2638; }
+  .column-body :global(h3) { margin-top: 1.8em; font-size: 19px; font-weight: 600; color: #1e2638; }
+  .column-body :global(ul) { list-style: disc; padding-left: 1.3em; }
+  .column-body :global(ol) { list-style: decimal; padding-left: 1.4em; }
+  .column-body :global(li + li) { margin-top: 0.5em; }
+  .column-body :global(strong) { font-weight: 600; color: #1e2638; }
+  .column-body :global(a) { color: #8b572a; text-decoration: underline; text-underline-offset: 4px; }
+  .column-body :global(img) { max-width: 100%; height: auto; }
+</style>

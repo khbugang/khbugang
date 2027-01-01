@@ -1,0 +1,94 @@
+---
+import PageShell from '../../layouts/PageShell.astro';
+import { COLUMN_CATEGORIES } from '../../data/columnCategories';
+import { PRODUCTION_SITE_ORIGIN } from '../../seo/clinicSeo';
+import { columnPath, displayDate, getColumns, isoDate } from '../../utils/columns';
+
+const columns = await getColumns();
+const categories = COLUMN_CATEGORIES.filter((c) => columns.some((item) => item.data.category === c));
+const description =
+  '경희부강한의원 이현일 대표원장이 수면과 생활 건강에 대해 연구 자료를 바탕으로 쉽게 풀어 쓴 칼럼입니다.';
+const url = `${PRODUCTION_SITE_ORIGIN}/column/`;
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  '@id': url,
+  url,
+  name: '건강칼럼',
+  description,
+  inLanguage: 'ko-KR',
+  isPartOf: { '@id': `${PRODUCTION_SITE_ORIGIN}/#website` },
+};
+---
+
+<PageShell
+  title="건강칼럼 | 경희부강한의원"
+  description={description}
+  path="/column/"
+  structuredData={structuredData}
+  noindex={columns.length === 0}
+>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-14 lg:py-20">
+    <h1 class="text-[28px] sm:text-[34px] font-semibold text-[#1E2638] tracking-[-0.02em]">건강칼럼</h1>
+    <p class="mt-4 text-[16px] leading-[1.8] text-[#555555]">
+      이현일 대표원장이 수면과 생활 건강에 대해 연구 자료를 바탕으로 쉽게 풀어 씁니다.
+    </p>
+
+    {
+      categories.length > 1 && (
+        <div class="mt-8 flex flex-wrap gap-2" role="group" aria-label="주제별 보기">
+          {['전체', ...categories].map((c, i) => (
+            <button
+              type="button"
+              data-filter={c}
+              aria-pressed={i === 0 ? 'true' : 'false'}
+              class="min-h-[40px] px-4 text-[14px] border border-[#D6CEBE] rounded text-[#333333] aria-pressed:bg-[#1E2638] aria-pressed:border-[#1E2638] aria-pressed:text-white"
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+      )
+    }
+
+    {
+      columns.length === 0 ? (
+        <p class="mt-12 py-16 text-center border-y border-[#DED8CE] text-[#555555]">
+          첫 칼럼을 준비하고 있습니다.
+        </p>
+      ) : (
+        <ul class="mt-10 border-t border-[#DED8CE] divide-y divide-[#DED8CE]">
+          {columns.map((item) => (
+            <li data-category={item.data.category}>
+              <a href={columnPath(item)} class="group block py-7">
+                <p class="text-[13.5px] text-[#555555]">
+                  <span class="font-medium text-[#8B572A]">{item.data.category}</span>
+                  <time class="ml-3 tabular-nums" datetime={isoDate(item.data.pubDate)}>
+                    {displayDate(item.data.pubDate)}
+                  </time>
+                  {item.data.draft && <span class="ml-3 font-medium text-[#B42318]">초안</span>}
+                </p>
+                <h2 class="mt-2 text-[20px] sm:text-[22px] font-semibold leading-[1.45] text-[#1E2638] group-hover:text-[#8B572A]">
+                  {item.data.title}
+                </h2>
+                <p class="mt-2 text-[15.5px] leading-[1.75] text-[#555555]">{item.data.description}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</PageShell>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  buttons.forEach((button) =>
+    button.addEventListener('click', () => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      document.querySelectorAll<HTMLElement>('[data-category]').forEach((row) => {
+        row.hidden = button.dataset.filter !== '전체' && row.dataset.category !== button.dataset.filter;
+      });
+    })
+  );
+</script>

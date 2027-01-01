@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+.astro/collections/
+.astro/content-assets.mjs
+.astro/content-modules.mjs

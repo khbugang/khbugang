@@ -83,6 +83,12 @@
   status = 301
   force = true
 
+# 없는 칼럼 주소는 메인 대신 404 안내를 보여줍니다.
+[[redirects]]
+  from = "/column/*"
+  to = "/404.html"
+  status = 404
+
 [[redirects]]
   from = "/*"
   to = "/index.html"
