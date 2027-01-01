@@ -66,6 +66,10 @@ export const Footer: React.FC = () => {
             >
               공식 블로그
             </a>
+            <span aria-hidden="true" className="text-white/30">|</span>
+            <a href="/privacy/" className="hover:text-white transition-colors">
+              방문 기록 수집 안내
+            </a>
           </p>
 
           <p suppressHydrationWarning className="text-[12.5px] text-white/55 shrink-0">

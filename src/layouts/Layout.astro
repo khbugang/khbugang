@@ -126,13 +126,20 @@ const previewFallbackScript = buildPreviewImageFallbackScript();
     <script id="clinic-jsonld" type="application/ld+json" set:html={jsonLd} />
     {
       GA_MEASUREMENT_ID && (
-        <>
-          <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} />
-          <script
-            is:inline
-            set:html={`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_MEASUREMENT_ID}');`}
-          />
-        </>
+        <script is:inline define:vars={{ gaId: GA_MEASUREMENT_ID, gaHost: new URL(PRODUCTION_SITE_ORIGIN).hostname }}>
+          if (window.location.hostname === gaHost) {
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function () {
+              window.dataLayer.push(arguments);
+            };
+            window.gtag('js', new Date());
+            window.gtag('config', gaId);
+            var gaScript = document.createElement('script');
+            gaScript.async = true;
+            gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
+            document.head.appendChild(gaScript);
+          }
+        </script>
       )
     }
   </head>
